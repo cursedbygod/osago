@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Калькулятор ОСАГО — расчёт стоимости полиса онлайн</title>
+<style>
+  :root {
+    --primary: #0d6efd;
+    --primary-dark: #0a58ca;
+    --success: #198754;
+    --danger: #dc3545;
+    --bg: #f8f9fa;
+    --card: #ffffff;
+    --text: #212529;
+    --muted: #6c757d;
+    --border: #dee2e6;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+  }
+
+  .container {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 32px 20px 80px;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 36px;
+  }
+
+  header h1 {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 8px;
+  }
+
+  header p {
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+
+  .card {
+    background: var(--card);
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+    padding: 32px;
+    margin-bottom: 24px;
+  }
+
+  .section-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 20px;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  label {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .input-hint {
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+
+  select, input[type="number"], input[type="text"] {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 0.95rem;
+    background: #fff;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none;
+  }
+
+  select:focus, input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.15);
+  }
+
+  select:disabled, input:disabled {
+    background: #f1f3f5;
+    color: #8a8f98;
+    cursor: not-allowed;
+  }
+
+  .result-card {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: #fff;
+    border-radius: 16px;
+    padding: 32px;
+    text-align: center;
+    margin-top: 24px;
+    box-shadow: 0 8px 24px rgba(13, 110, 253, 0.25);
+    display: none;
+    animation: slideUp 0.4s ease;
+  }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .result-card h2 {
+    font-size: 1.1rem;
+    opacity: 0.9;
+    margin-bottom: 12px;
+  }
+
+  .company-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255,255,255,0.15);
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 12px;
+    border: 1px solid rgba(255,255,255,0.3);
+  }
+
+  .price {
+    font-size: 3rem;
+    font-weight: 800;
+    margin-bottom: 16px;
+    letter-spacing: -1px;
+  }
+
+  .price.price-range {
+    font-size: 2.2rem;
+    letter-spacing: -0.5px;
+    word-spacing: 2px;
+  }
+
+  .price .currency {
+    font-size: 1.1rem;
+    font-weight: 500;
+    opacity: 0.9;
+  }
+
+  .breakdown {
+    margin-top: 16px;
+    text-align: left;
+    font-size: 0.85rem;
+    opacity: 0.9;
+    max-width: 420px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .breakdown div { display: flex; justify-content: space-between; margin: 4px 0; }
+
+  button {
+    width: 100%;
+    padding: 14px;
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-size: 1.05rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+    margin-top: 8px;
+  }
+
+  button:hover { background: var(--primary-dark); }
+  button:active { transform: scale(0.98); }
+  button:disabled { opacity: 0.65; cursor: not-allowed; }
+
+  .disclaimer {
+    font-size: 0.78rem;
+    color: var(--muted);
+    text-align: center;
+    margin-top: 32px;
+    line-height: 1.5;
+  }
+
+  .hidden { display: none !important; }
+
+  .car-details-wrapper {
+    border: 1px dashed var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    background: #fafbfc;
+    margin-top: 12px;
+    display: none;
+  }
+
+  .car-details-wrapper.visible {
+    display: block;
+    animation: fadeIn 0.3s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .tariff-badge {
+    display: inline-block;
+    background: #e7f3ff;
+    color: var(--primary-dark);
+    border: 1px solid var(--primary);
+    border-radius: 6px;
+    padding: 8px 12px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    margin-top: 8px;
+  }
+
+  .select-with-badge {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .select-with-badge select { flex: 1; }
+
+  .price-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #fff7e6;
+    border: 1px solid #d9b34d;
+    color: #8a6d1b;
+    border-radius: 20px;
+    padding: 6px 12px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    white-space: nowrap;
+    margin-top: 8px;
+  }
+  .price-badge .accent { color: #b47a0f; }
+
+  .price-hint {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+  .price-hint .accent { color: var(--primary-dark); font-weight: 600; }
+
+  @media (max-width: 480px) {
+    .container { padding: 20px 16px 60px; }
+    .card { padding: 24px; }
+    .price { font-size: 2.2rem; }
+    .price.price-range { font-size: 1.35rem; }
+    .grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>Калькулятор ОСАГО онлайн</h1>
+    <p>Выберите категорию ТС, введите данные — получите диапазон стоимости полиса</p>
+  </header>
+
+  <div class="card">
+    <div class="section-title">🚗 1. Категория транспортного средства</div>
+
+    <div class="grid">
+      <div class="form-group">
+        <label>Категория ТС</label>
+        <div class="select-with-badge">
+          <select id="vehicleCategory" required>
+            <option value="">Выберите категорию</option>
+            <option value="passenger_phys|1399|8665">Легковой (B, BE), физ. лицо / ИП</option>
+            <option value="passenger_jur|724|6580">Легковой (B, BE), юр. лицо</option>
+            <option value="taxi|1267|18119">Такси</option>
+            <option value="motorcycle|155|4260">Мото, мопед (A, M, A1, B1)</option>
+            <option value="truck_under16|791|13709">Грузовик до 16 тонн</option>
+            <option value="truck_over16|1489|17201">Грузовик свыше 16 тонн</option>
+            <option value="bus_under16|940|7846">Автобус до 16 мест</option>
+            <option value="bus_over16|1175|9805">Автобус свыше 16 мест</option>
+            <option value="bus_regular|2295|11732">Автобус регулярных рейсов</option>
+            <option value="trolleybus|1254|6411">Троллейбус</option>
+            <option value="tram|783|3999">Трамвай</option>
+            <option value="tractor|383|3678">Трактор / самоходная техника</option>
+          </select>
+          <div id="tariffInfo" class="price-badge">Коридор тарифа: <span class="accent">—</span> ₽ – <span class="accent">—</span> ₽</div>
+        </div>
+        <div class="input-hint">Тарифный коридор по данным finuslugi.ru, sravni.ru, alfastrah.ru</div>
+      </div>
+    </div>
+
+    <div id="carDetails" class="car-details-wrapper">
+      <div class="grid">
+        <div class="form-group">
+          <label>Марка автомобиля</label>
+          <select id="carMake" required disabled>
+            <option value="">Выберите марку</option>
+          </select>
+          <div class="price-hint" id="makePriceHint" style="display:none"><span>Коридор цены:</span> <span class="accent" id="makePriceRange">—</span></div>
+        </div>
+
+        <div class="form-group">
+          <label>Модель автомобиля</label>
+          <select id="carModel" required disabled>
+            <option value="">Сначала выберите марку</option>
+          </select>
+          <div class="price-hint" id="modelPriceHint" style="display:none"><span>Коридор цены:</span> <span class="accent" id="modelPriceRange">—</span></div>
+          <div class="input-hint">Модель определяет базовую мощность</div>
+        </div>
+
+        <div class="form-group">
+          <label>Мощность двигателя (л.с.)</label>
+          <input type="number" id="carPower" min="1" max="2000" step="1" placeholder="например, 150" required disabled>
+          <div class="input-hint">Коэффициент мощности (КМ) подберётся автоматически</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title" style="margin-top: 24px;">👤 2. Водитель</div>
+
+    <div class="grid">
+      <div class="form-group">
+        <label>Возраст водителя (лет)</label>
+        <input type="number" id="driverAge" min="18" max="100" step="1" placeholder="например, 25" required>
+        <div class="input-hint">Влияет на коэффициент возраста (КВ)</div>
+      </div>
+
+      <div class="form-group">
+        <label>Стаж вождения (лет)</label>
+        <input type="number" id="driverExperience" min="0" max="60" step="1" placeholder="например, 5" required>
+        <div class="input-hint">Влияет на коэффициент стажа (КВ)</div>
+      </div>
+
+      <div class="form-group">
+        <label>Класс бонус-малус (КБМ)</label>
+        <select id="kbm" required>
+          <option value="">Выберите КБМ</option>
+          <option value="2.53">0 класс (новый водитель, КБМ = 2.53)</option>
+          <option value="1.55">1 класс (КБМ = 1.55)</option>
+          <option value="1.4">2 класс (КБМ = 1.4)</option>
+          <option value="1.23">3 класс (КБМ = 1.23)</option>
+          <option value="1.1">4 класс (КБМ = 1.1)</option>
+          <option value="0.95">5 класс (КБМ = 0.95)</option>
+          <option value="0.9">6 класс (КБМ = 0.9)</option>
+          <option value="0.85">7 класс (КБМ = 0.85)</option>
+          <option value="0.8">8 класс (КБМ = 0.8)</option>
+          <option value="0.75">9 класс (КБМ = 0.75)</option>
+          <option value="0.7">10 класс (КБМ = 0.7)</option>
+          <option value="0.65">11 класс (КБМ = 0.65)</option>
+          <option value="0.6">12 класс (КБМ = 0.6)</option>
+          <option value="0.55">13 класс (КБМ = 0.55)</option>
+          <option value="0.46">14+ класс (КБМ = 0.46)</option>
+        </select>
+        <div id="kbmInfo" class="kbm-hint">Выберите класс бонус-малус из списка выше</div>
+        <div class="input-hint" style="margin-top: 4px;">
+          <a href="https://nsis.ru" target="_blank" rel="noopener noreferrer" style="color: var(--primary); text-decoration: underline;">
+            ↗ Посмотреть свой КБМ на nsis.ru
+          </a> — сервис для понимания и расчета бонус-малуса
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Количество водителей</label>
+        <select id="drivers" required>
+          <option value="0.0">Один водитель (КО = 0)</option>
+          <option value="0.5">Несколько водителей (КО = 0.5)</option>
+        </select>
+        <div class="input-hint">Коэффициент количества водителей (КО)</div>
+      </div>
+    </div>
+
+    <div class="section-title" style="margin-top: 24px;">💰 3. Регион и период действия</div>
+
+    <div class="grid">
+      <div class="form-group">
+        <label>Регион регистрации ТС</label>
+        <select id="region" required>
+          <option value="">Выберите регион</option>
+          <option value="1.0">Москва и Московская область (КТ = 1.0)</option>
+          <option value="1.2">Санкт-Петербург и Ленинградская область (КТ = 1.2)</option>
+          <option value="0.8">Мелкие города и сёла (КТ = 0.8)</option>
+          <option value="0.6">Дальние районы / малые населённые пункты (КТ = 0.6)</option>
+        </select>
+        <div class="input-hint">Коэффициент территории (КТ)</div>
+      </div>
+
+      <div class="form-group">
+        <label>Период действия полиса</label>
+        <select id="season" required>
+          <option value="1.0">Круглый год (КС = 1.0)</option>
+          <option value="0.75">3 месяца (КС ≈ 0.75)</option>
+          <option value="0.6">6 месяцев (КС ≈ 0.6)</option>
+        </select>
+        <div class="input-hint">Коэффициент сезонности (КС)</div>
+      </div>
+    </div>
+
+    <button id="calcBtn" type="button">Рассчитать диапазон стоимости ОСАГО</button>
+  </div>
+
+  <div id="result" class="result-card">
+    <div class="company-badge" id="companyBadge">ОСАГО</div>
+    <h2>Диапазон стоимости полиса ОСАГО</h2>
+    <div class="price price-range"><span id="priceValue">0</span> <span class="currency">₽</span></div>
+    <div class="breakdown">
+      <div><span>Категория ТС:</span> <span id="bCategory">—</span></div>
+      <div><span>Автомобиль:</span> <span id="bCar">—</span></div>
+      <div><span>Мощность:</span> <span id="bPower">—</span> л.с.</div>
+      <div><span>Коэффициент территории (КТ):</span> <span id="bKt">—</span></div>
+      <div><span>Коэффициент мощности (КМ):</span> <span id="bKm">—</span></div>
+      <div><span>Коэффициент возраста и стажа (КВ):</span> <span id="bKv">—</span></div>
+      <div><span>Бонус-малус (КБМ):</span> <span id="bKbm">—</span></div>
+      <div><span>Количество водителей (КО):</span> <span id="bKo">—</span></div>
+      <div><span>Сезонность (КС):</span> <span id="bKs">—</span></div>
+      <div><span>Итоговый коэффициент:</span> <span id="bCoef">—</span></div>
+      <div style="margin-top:6px; padding-top:6px; border-top: 1px solid rgba(255,255,255,0.3);">
+        <span>Коридор тарифа от:</span> <span id="bMin">—</span> ₽
+      </div>
+      <div>
+        <span>Коридор тарифа до:</span> <span id="bMax">—</span> ₽
+      </div>
+    </div>
+    <p style="font-size:0.8rem; margin-top:14px; opacity:0.85;">Расчётный диапазон: от минимальной до максимальной стоимости при выбранном тарифном коридоре.</p>
+  </div>
+
+  <div class="disclaimer">
+    Тарифные коридоры по данным finuslugi.ru, sravni.ru, alfastrah.ru.<br>
+    Базовый тариф не задаётся вручную — расчёт идёт сразу по всему коридору выбранной категории ТС.<br>
+    Результат показывается как диапазон: от минимальной до максимальной стоимости полиса.<br>
+    Тип транспортного средства влияет на итоговый коэффициент (для такси и грузовых входит в коридор).<br>
+    Коэффициент возраста и стажа (КВ) считается отдельно по выбранным возрасту и стажу.<br>
+    Калькулятор использует стандартные коэффициенты ОСАГО. Итоговая цена полиса зависит от тарифов конкретной страховой компании и может отличаться от расчётной.
+  </div>
+</div>
+
+<script>
+(function () {
+  // ---------- Данные автомобилей ----------
+  const carsByType = {
+    passenger: {
+      lada: [
+        { name: 'Lada Vesta', power: 106 },
+        { name: 'Lada Granta', power: 87 },
+        { name: 'Lada Niva', power: 83 },
+        { name: 'Lada Largus', power: 87 }
+      ],
+      toyota: [
+        { name: 'Toyota Camry', power: 150 },
+        { name: 'Toyota Corolla', power: 140 },
+        { name: 'Toyota RAV4', power: 192 },
+        { name: 'Toyota Land Cruiser', power: 249 }
+      ],
+      hyundai: [
+        { name: 'Hyundai Solaris', power: 123 },
+        { name: 'Hyundai Creta', power: 123 },
+        { name: 'Hyundai Tucson', power: 150 },
+        { name: 'Hyundai Santa Fe', power: 188 }
+      ],
+      kia: [
+        { name: 'Kia Rio', power: 123 },
+        { name: 'Kia Sportage', power: 150 },
+        { name: 'Kia Ceed', power: 140 },
+        { name: 'Kia Sorento', power: 188 }
+      ],
+      bmw: [
+        { name: 'BMW 3 Series', power: 184 },
+        { name: 'BMW 5 Series', power: 252 },
+        { name: 'BMW X5', power: 286 },
+        { name: 'BMW X3', power: 249 }
+      ],
+      mercedes: [
+        { name: 'Mercedes C-Class', power: 150 },
+        { name: 'Mercedes E-Class', power: 197 },
+        { name: 'Mercedes GLC', power: 258 },
+        { name: 'Mercedes GLE', power: 367 }
+      ]
+    },
+    cargo: {
+      kamaz: [
+        { name: 'KAMAZ 5350', power: 240 },
+        { name: 'KAMAZ 6520', power: 300 },
+        { name: 'KAMAZ 65115', power: 240 },
+        { name: 'KAMAZ 5490', power: 400 }
+      ],
+      gaz: [
+        { name: 'GAZelle NEXT', power: 122 },
+        { name: 'GAZelle Business', power: 120 },
+        { name: 'GAZ Sadko NEXT', power: 178 },
+        { name: 'GAZ Valday NEXT', power: 178 }
+      ],
+      maz: [
+        { name: 'MAZ 5337', power: 240 },
+        { name: 'MAZ 6425', power: 312 },
+        { name: 'MAZ 6312', power: 240 },
+        { name: 'MAZ 6501', power: 400 }
+      ],
+      ural: [
+        { name: 'Ural NEXT', power: 240 },
+        { name: 'Ural-4320', power: 230 },
+        { name: 'Ural-5557', power: 300 },
+        { name: 'Ural-6370', power: 300 }
+      ]
+    },
+    taxi: {
+      lada: [
+        { name: 'Lada Vesta (такси)', power: 106 },
+        { name: 'Lada Granta (такси)', power: 87 },
+        { name: 'Lada Largus (такси)', power: 87 }
+      ],
+      toyota: [
+        { name: 'Toyota Camry (такси)', power: 150 },
+        { name: 'Toyota Corolla (такси)', power: 140 },
+        { name: 'Toyota RAV4 (такси)', power: 192 }
+      ],
+      hyundai: [
+        { name: 'Hyundai Solaris (такси)', power: 123 },
+        { name: 'Hyundai Creta (такси)', power: 123 },
+        { name: 'Hyundai Tucson (такси)', power: 150 }
+      ],
+      kia: [
+        { name: 'Kia Rio (такси)', power: 123 },
+        { name: 'Kia Ceed (такси)', power: 140 },
+        { name: 'Kia Sportage (такси)', power: 150 }
+      ]
+    },
+    motorcycle: {
+      honda: [
+        { name: 'Honda CB500F', power: 47 },
+        { name: 'Honda CBR600RR', power: 117 },
+        { name: 'Honda Gold Wing', power: 125 },
+        { name: 'Honda Africa Twin', power: 101 }
+      ],
+      yamaha: [
+        { name: 'Yamaha MT-07', power: 73 },
+        { name: 'Yamaha YZF-R3', power: 42 },
+        { name: 'Yamaha Tracer 9', power: 119 },
+        { name: 'Yamaha XMAX', power: 28 }
+      ],
+      suzuki: [
+        { name: 'Suzuki GSX-S750', power: 111 },
+        { name: 'Suzuki V-Strom 650', power: 70 },
+        { name: 'Suzuki Hayabusa', power: 187 },
+        { name: 'Suzuki Burgman', power: 45 }
+      ],
+      kawasaki: [
+        { name: 'Kawasaki Z650', power: 68 },
+        { name: 'Kawasaki Ninja 400', power: 45 },
+        { name: 'Kawasaki Versys 650', power: 68 },
+        { name: 'Kawasaki Z900', power: 125 }
+      ]
+    },
+    bus_under16: {
+      gaz: [
+        { name: 'GAZelle City', power: 120 },
+        { name: 'GAZ-A59R27', power: 150 },
+        { name: 'GAZelle NEXT bus', power: 122 },
+        { name: 'GAZ Sadko bus', power: 178 }
+      ],
+      paz: [
+        { name: 'PAZ-3205', power: 152 },
+        { name: 'PAZ-Vector', power: 178 },
+        { name: 'PAZ-3206', power: 152 },
+        { name: 'PAZ-4234', power: 150 }
+      ]
+    },
+    bus_over16: {
+      maz: [
+        { name: 'MAZ-103', power: 240 },
+        { name: 'MAZ-107', power: 312 },
+        { name: 'MAZ-203', power: 240 },
+        { name: 'MAZ-105', power: 300 }
+      ],
+      liaz: [
+        { name: 'LiAZ-5256', power: 245 },
+        { name: 'LiAZ-6274', power: 300 },
+        { name: 'LiAZ-5292', power: 180 },
+        { name: 'LiAZ-677', power: 190 }
+      ],
+      kamaz: [
+        { name: 'KAMAZ-5297', power: 240 },
+        { name: 'KAMAZ-4298', power: 300 },
+        { name: 'KAMAZ-4350', power: 240 },
+        { name: 'KAMAZ-5365', power: 240 }
+      ]
+    },
+    bus_regular: {
+      liaz: [
+        { name: 'LiAZ-5292 (регуляр)', power: 180 },
+        { name: 'LiAZ-6274 (регуляр)', power: 300 },
+        { name: 'LiAZ-677 (регуляр)', power: 190 },
+        { name: 'LiAZ-5256 (регуляр)', power: 245 }
+      ],
+      maz: [
+        { name: 'MAZ-103 (регуляр)', power: 240 },
+        { name: 'MAZ-107 (регуляр)', power: 312 },
+        { name: 'MAZ-203 (регуляр)', power: 240 },
+        { name: 'MAZ-105 (регуляр)', power: 300 }
+      ]
+    },
+    trolleybus: {
+      ziu: [
+        { name: 'ZiU-9', power: 140 },
+        { name: 'ZiU-682', power: 150 },
+        { name: 'ZiU-682V', power: 160 },
+        { name: 'ZiU-6209', power: 140 }
+      ],
+      mkz: [
+        { name: 'MKZT-8', power: 130 },
+        { name: 'MKZT-6', power: 120 },
+        { name: 'MKZT-5', power: 110 },
+        { name: 'MKZT-9', power: 140 }
+      ]
+    },
+    tram: {
+      kts: [
+        { name: 'KTS-3', power: 110 },
+        { name: 'KTS-4', power: 120 },
+        { name: 'KTS-5', power: 130 },
+        { name: 'KTS-6', power: 140 }
+      ],
+      '71-605': [
+        { name: '71-605', power: 100 },
+        { name: '71-608', power: 110 },
+        { name: '71-619', power: 120 },
+        { name: '71-623', power: 130 }
+      ]
+    },
+    tractor: {
+      mtz: [
+        { name: 'MTZ-82', power: 82 },
+        { name: 'MTZ-82.1', power: 85 },
+        { name: 'MTZ-1221', power: 110 },
+        { name: 'MTZ-1523', power: 150 }
+      ],
+      kirovets: [
+        { name: 'Кировец K-744', power: 340 },
+        { name: 'Кировец K-700', power: 220 },
+        { name: 'Кировец K-524', power: 300 },
+        { name: 'Кировец K-525', power: 330 }
+      ],
+      belarus: [
+        { name: 'Belarus 2522', power: 75 },
+        { name: 'Belarus 3022', power: 82 },
+        { name: 'Belarus 3522', power: 95 },
+        { name: 'Belarus 4022', power: 110 }
+      ]
+    }
+  };
+
+  const makeNamesByType = {
+    passenger: {
+      lada: 'Lada',
+      toyota: 'Toyota',
+      hyundai: 'Hyundai',
+      kia: 'Kia',
+      bmw: 'BMW',
+      mercedes: 'Mercedes-Benz'
+    },
+    cargo: {
+      kamaz: 'KAMAZ',
+      gaz: 'GAZ',
+      maz: 'MAZ',
+      ural: 'Ural'
+    },
+    taxi: {
+      lada: 'Lada (такси)',
+      toyota: 'Toyota (такси)',
+      hyundai: 'Hyundai (такси)',
+      kia: 'Kia (такси)'
+    },
+    motorcycle: {
+      honda: 'Honda',
+      yamaha: 'Yamaha',
+      suzuki: 'Suzuki',
+      kawasaki: 'Kawasaki'
+    },
+    bus_under16: {
+      gaz: 'GAZ',
+      paz: 'PAZ'
+    },
+    bus_over16: {
+      maz: 'MAZ',
+      liaz: 'LiAZ',
+      kamaz: 'KAMAZ'
+    },
+    bus_regular: {
+      liaz: 'LiAZ',
+      maz: 'MAZ'
+    },
+    trolleybus: {
+      ziu: 'ZiU',
+      mkz: 'MKZT'
+    },
+    tram: {
+      kts: 'KTS',
+      '71-605': '71-605'
+    },
+    tractor: {
+      mtz: 'MTZ',
+      kirovets: 'Кировец',
+      belarus: 'Belarus'
+    }
+  };
+
+  const typeLabels = {
+    passenger_phys: 'Легковой (физ. лицо / ИП)',
+    passenger_jur: 'Легковой (юр. лицо)',
+    taxi: 'Такси',
+    motorcycle: 'Мото / мопед',
+    truck_under16: 'Грузовик до 16 т',
+    truck_over16: 'Грузовик свыше 16 т',
+    bus_under16: 'Автобус до 16 мест',
+    bus_over16: 'Автобус свыше 16 мест',
+    bus_regular: 'Автобус регулярных рейсов',
+    trolleybus: 'Троллейбус',
+    tram: 'Трамвай',
+    tractor: 'Трактор / самоходная техника'
+  };
+
+  // ---------- Константы ----------
+  // Базовая ставка не задаётся вручную — используется весь тарифный коридор категории ТС
+
+  // ---------- Коэффициент возраста и стажа (КВ) ----------
+  function getKv(age, experience) {
+    if (age < 22) {
+      if (experience < 3) return 1.7;
+      if (experience <= 5) return 1.5;
+      return 1.4;
+    }
+    if (age <= 24) {
+      if (experience < 3) return 1.4;
+      if (experience <= 5) return 1.25;
+      return 1.1;
+    }
+    if (experience < 3) return 1.3;
+    if (experience <= 5) return 1.1;
+    return 1.0;
+  }
+
+  // ---------- Элементы ----------
+  const vehicleCategoryEl = document.getElementById('vehicleCategory');
+  const carDetailsEl = document.getElementById('carDetails');
+  const tariffInfoEl = document.getElementById('tariffInfo');
+  const makePriceHintEl = document.getElementById('makePriceHint');
+  const makePriceRangeEl = document.getElementById('makePriceRange');
+  const modelPriceHintEl = document.getElementById('modelPriceHint');
+  const modelPriceRangeEl = document.getElementById('modelPriceRange');
+  const carMakeEl = document.getElementById('carMake');
+  const carModelEl = document.getElementById('carModel');
+  const carPowerEl = document.getElementById('carPower');
+  const driverAgeEl = document.getElementById('driverAge');
+  const driverExpEl = document.getElementById('driverExperience');
+  const kbmEl = document.getElementById('kbm');
+  const driversEl = document.getElementById('drivers');
+  const regionEl = document.getElementById('region');
+  const seasonEl = document.getElementById('season');
+
+  const calcBtn = document.getElementById('calcBtn');
+  const resultCard = document.getElementById('result');
+
+  // ---------- Инициализация марок ----------
+  function initMakes(type) {
+    carMakeEl.innerHTML = '<option value="">Выберите марку</option>';
+    carMakeEl.disabled = !type;
+    const makes = carsByType[type] || {};
+    const names = makeNamesByType[type] || {};
+    const cat = parseCarType(vehicleCategoryEl.value);
+    const minRate = cat ? cat.min : 0;
+    const maxRate = cat ? cat.max : 0;
+
+    Object.keys(makes).forEach(key => {
+      const models = makes[key];
+      let lo = Infinity, hi = 0;
+      models.forEach(m => {
+        const c = modelCorridor(minRate, maxRate, m.power);
+        lo = Math.min(lo, c.lo);
+        hi = Math.max(hi, c.hi);
+      });
+      const opt = document.createElement('option');
+      opt.value = key;
+      opt.textContent = (names[key] || key) + ` — ${formatPrice(lo)} – ${formatPrice(hi)}`;
+      carMakeEl.appendChild(opt);
+    });
+
+    if (!type) {
+      makePriceHintEl.style.display = 'none';
+      makePriceRangeEl.textContent = '—';
+    } else {
+      makePriceHintEl.style.display = 'flex';
+      makePriceRangeEl.textContent = '—';
+    }
+  }
+
+  // ---------- Заполнение моделей ----------
+  function fillModels(type, makeKey) {
+    carModelEl.innerHTML = '<option value="">Выберите модель</option>';
+    carModelEl.disabled = !makeKey;
+    carPowerEl.value = '';
+    carPowerEl.disabled = !makeKey;
+
+    modelPriceHintEl.style.display = 'none';
+    modelPriceRangeEl.textContent = '—';
+
+    if (!type || !makeKey) return;
+
+    const cat = parseCarType(vehicleCategoryEl.value);
+    const minRate = cat ? cat.min : 0;
+    const maxRate = cat ? cat.max : 0;
+
+    carsByType[type][makeKey].forEach((model, idx) => {
+      const c = modelCorridor(minRate, maxRate, model.power);
+      const opt = document.createElement('option');
+      opt.value = idx;
+      opt.textContent = `${model.name} — ${formatPrice(c.lo)} – ${formatPrice(c.hi)}`;
+      carModelEl.appendChild(opt);
+    });
+
+    modelPriceHintEl.style.display = 'flex';
+  }
+
+  // ---------- Вспомогательная: получить ключ категории ----------
+  function getCategoryKey() {
+    if (!vehicleCategoryEl.value) return null;
+    return vehicleCategoryEl.value.split('|')[0];
+  }
+
+  // ---------- Маппинг категории на ключ автомобилей ----------
+  const categoryToCarType = {
+    passenger_phys: 'passenger',
+    passenger_jur: 'passenger',
+    taxi: 'taxi',
+    truck_under16: 'cargo',
+    truck_over16: 'cargo',
+    motorcycle: 'motorcycle',
+    bus_under16: 'bus_under16',
+    bus_over16: 'bus_over16',
+    bus_regular: 'bus_regular',
+    trolleybus: 'trolleybus',
+    tram: 'tram',
+    tractor: 'tractor'
+  };
+
+  // ---------- Выбор категории ТС ----------
+  vehicleCategoryEl.addEventListener('change', function () {
+    const key = getCategoryKey();
+    const val = this.value;
+    const parts = val ? val.split('|') : [];
+    const minTariff = parts[1] || '';
+    const maxTariff = parts[2] || '';
+
+    tariffInfoEl.innerHTML = `Коридор тарифа: <span class="accent">${minTariff ? minTariff.replace(/\B(?=(\d{3})+(?!\d))/g, ' ') : '—'}</span> ₽ – <span class="accent">${maxTariff ? maxTariff.replace(/\B(?=(\d{3})+(?!\d))/g, ' ') : '—'}</span> ₽`;
+
+    const carTypeKey = categoryToCarType[key] || null;
+    const hasCars = !!carTypeKey;
+
+    if (val) {
+      carDetailsEl.classList.add('visible');
+      if (hasCars) {
+        initMakes(carTypeKey);
+        carMakeEl.disabled = false;
+        carModelEl.disabled = false;
+        carPowerEl.disabled = false;
+      } else {
+        initMakes(null);
+        carMakeEl.disabled = true;
+        carModelEl.disabled = true;
+        carPowerEl.disabled = false;
+        carMakeEl.value = '';
+        carModelEl.value = '';
+        carPowerEl.value = '';
+        carModelEl.innerHTML = '<option value="">Нет данных по маркам</option>';
+      }
+    } else {
+      carDetailsEl.classList.remove('visible');
+      initMakes(null);
+      carMakeEl.disabled = true;
+      carModelEl.disabled = true;
+      carPowerEl.disabled = true;
+      carMakeEl.value = '';
+      carModelEl.value = '';
+      carPowerEl.value = '';
+      carModelEl.innerHTML = '<option value="">Сначала выберите марку</option>';
+    }
+    // сброс подсказки коридора цены модели, пока марка не выбрана
+    if (!carMakeEl.value) {
+      modelPriceHintEl.style.display = 'none';
+      modelPriceRangeEl.textContent = '—';
+    }
+    calc();
+  });
+
+  carMakeEl.addEventListener('change', (e) => {
+    const key = getCategoryKey();
+    const type = categoryToCarType[key] || null;
+    fillModels(type, e.target.value);
+
+    const cat = parseCarType(vehicleCategoryEl.value);
+    const makeKey = e.target.value;
+    if (type && makeKey && cat && carsByType[type][makeKey]) {
+      const models = carsByType[type][makeKey];
+      let lo = Infinity, hi = 0;
+      models.forEach(m => {
+        const c = modelCorridor(cat.min, cat.max, m.power);
+        lo = Math.min(lo, c.lo);
+        hi = Math.max(hi, c.hi);
+      });
+      makePriceRangeEl.textContent = `${formatPrice(lo)} – ${formatPrice(hi)}`;
+      makePriceHintEl.style.display = 'flex';
+    } else {
+      makePriceHintEl.style.display = 'none';
+      makePriceRangeEl.textContent = '—';
+    }
+    calc();
+  });
+
+  carModelEl.addEventListener('change', (e) => {
+    const key = getCategoryKey();
+    const type = categoryToCarType[key] || null;
+    const makeKey = carMakeEl.value;
+    const idx = parseInt(e.target.value, 10);
+    if (type && !isNaN(idx)) {
+      const model = carsByType[type][makeKey][idx];
+      carPowerEl.value = model.power;
+      const cat = parseCarType(vehicleCategoryEl.value);
+      if (cat) {
+        const c = modelCorridor(cat.min, cat.max, model.power);
+        modelPriceRangeEl.textContent = `${formatPrice(c.lo)} – ${formatPrice(c.hi)}`;
+        modelPriceHintEl.style.display = 'flex';
+      }
+    } else {
+      modelPriceHintEl.style.display = 'none';
+      modelPriceRangeEl.textContent = '—';
+    }
+    calc();
+  });
+
+  carPowerEl.addEventListener('input', calc);
+
+  // ---------- Расчёт ----------
+  function getVal(el) {
+    const v = el.value;
+    return v === '' ? 0 : parseFloat(v);
+  }
+
+  function parseCarType(value) {
+    if (!value) return null;
+    const parts = value.split('|');
+    return { key: parts[0], min: parseFloat(parts[1]) || 0, max: parseFloat(parts[2]) || 0 };
+  }
+
+  function powerCoef(power) {
+    if (power <= 50) return 0.6;
+    if (power <= 100) return 0.9;
+    if (power <= 120) return 1.0;
+    if (power <= 150) return 1.1;
+    if (power <= 170) return 1.2;
+    return 1.4;
+  }
+
+  // ---------- Ценовой коридор по марке/модели ----------
+  function round100(n) {
+    return Math.round(n / 100) * 100;
+  }
+  function formatPrice(n) {
+    return n.toLocaleString('ru-RU', { maximumFractionDigits: 0 }) + ' ₽';
+  }
+  // Ориентировочный коридор цены для модели: тарифный коридор категории × коэффициент мощности
+  function modelCorridor(minRate, maxRate, power) {
+    const km = powerCoef(power);
+    return {
+      lo: round100(minRate * km),
+      hi: round100(maxRate * km)
+    };
+  }
+
+  function calc() {
+    const val = vehicleCategoryEl.value;
+    const carType = parseCarType(val);
+    const categoryKey = getCategoryKey();
+    const makeKey = carMakeEl.value;
+    const modelIdx = parseInt(carModelEl.value, 10);
+    const power = parseFloat(carPowerEl.value) || 0;
+    const age = parseFloat(driverAgeEl.value) || 0;
+    const experience = parseFloat(driverExpEl.value) || 0;
+    const kt = getVal(regionEl);
+    const kbm = getVal(kbmEl);
+    const ko = getVal(driversEl);
+    const ks = getVal(seasonEl);
+
+    const hasCars = categoryToCarType[categoryKey] !== undefined;
+    const carOk = (!hasCars && power > 0) || (hasCars && makeKey && !isNaN(modelIdx) && power > 0 && carType);
+    const driverOk = age > 0 && experience >= 0;
+
+    if (!carType || !carOk || !driverOk) {
+      resultCard.style.display = 'none';
+      return;
+    }
+
+    const model = hasCars ? carsByType[categoryToCarType[carType.key] || carType.key][makeKey][modelIdx] : null;
+    const km = powerCoef(power);
+    const kv = getKv(age, experience);
+    const typeMult = 1.0; // тип уже учтён в коридоре тарифа
+
+    const koef = kt * km * kv * kbm * ks * (1 + ko) * typeMult;
+
+    // Диапазон стоимости: весь тарифный коридор категории × итоговый коэффициент
+    const priceLo = round100(Math.max(carType.min, carType.min * koef));
+    const priceHi = round100(Math.max(carType.min, carType.max * koef));
+
+    renderResult(priceLo, priceHi, koef, { model, power, carType, kt, km, kv, kbm, ko, ks, min: carType.min, max: carType.max, hasCars });
+  }
+
+  function renderResult(priceLo, priceHi, coef, data) {
+    document.getElementById('companyBadge').textContent = typeLabels[data.carType.key] || 'ОСАГО';
+    document.getElementById('priceValue').textContent =
+      priceLo.toLocaleString('ru-RU', { maximumFractionDigits: 0 }) + ' – ' +
+      priceHi.toLocaleString('ru-RU', { maximumFractionDigits: 0 });
+
+    document.getElementById('bCategory').textContent = typeLabels[data.carType.key] || '—';
+    document.getElementById('bCar').textContent = data.hasCars && data.model ? data.model.name : '—';
+    document.getElementById('bPower').textContent = data.power;
+    document.getElementById('bKt').textContent = data.kt;
+    document.getElementById('bKm').textContent = data.km;
+    document.getElementById('bKv').textContent = data.kv;
+    document.getElementById('bKbm').textContent = data.kbm;
+    document.getElementById('bKo').textContent = data.ko === 0 ? '1 водитель' : 'несколько';
+    document.getElementById('bKs').textContent = data.ks;
+    document.getElementById('bCoef').textContent = coef.toFixed(2);
+    document.getElementById('bMin').textContent = data.min.toLocaleString('ru-RU');
+    document.getElementById('bMax').textContent = data.max.toLocaleString('ru-RU');
+
+    resultCard.style.display = 'block';
+    resultCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  // ---------- Подсказка КБМ ----------
+  kbmEl.addEventListener('change', function () {
+    const selectedOption = this.options[this.selectedIndex];
+    const text = selectedOption.text;
+    const value = this.value;
+    const info = document.getElementById('kbmInfo');
+
+    if (!value || value === '') {
+      info.textContent = 'Выберите класс бонус-малус из списка выше';
+      info.style.color = 'var(--muted)';
+      return;
+    }
+
+    const classMatch = text.match(/(\d+)\s*класс/);
+    const classNum = classMatch ? classMatch[1] : '';
+    const coef = parseFloat(value);
+
+    info.textContent = `Класс ${classNum} — КБМ ${coef.toFixed(2)}. Чем выше класс, тем дешевле полис.`;
+    info.style.color = coef <= 1 ? 'var(--success)' : 'var(--danger)';
+  });
+
+  // ---------- Слушатели ----------
+  [driverAgeEl, driverExpEl, kbmEl, driversEl, regionEl, seasonEl, vehicleCategoryEl].forEach(el => {
+    el.addEventListener('change', calc);
+    el.addEventListener('input', calc);
+  });
+
+  calcBtn.addEventListener('click', calc);
+
+  // ---------- Старт ----------
+  initMakes(null);
+})();
+</script>
+
+</body>
+</html>
