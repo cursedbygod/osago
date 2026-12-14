@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Калькулятор ОСАГО — расчёт стоимости полиса онлайн</title>
+<style>
+  :root {
+    --primary: #0d6efd;
+    --primary-dark: #0a58ca;
+    --success: #198754;
+    --danger: #dc3545;
+    --bg: #f8f9fa;
+    --card: #ffffff;
+    --text: #212529;
+    --muted: #6c757d;
+    --border: #dee2e6;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+  }
+
+  .container {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 32px 20px 80px;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 36px;
+  }
+
+  header h1 {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 8px;
+  }
+
+  header p {
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+
+  .card {
+    background: var(--card);
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+    padding: 32px;
+    margin-bottom: 24px;
+  }
+
+  .section-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 20px;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  label {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .input-hint {
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+
+  select, input[type="number"], input[type="text"] {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 0.95rem;
+    background: #fff;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none;
+  }
+
+  select:focus, input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.15);
+  }
+
+  .result-card {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: #fff;
+    border-radius: 16px;
+    padding: 32px;
+    text-align: center;
+    margin-top: 24px;
+    box-shadow: 0 8px 24px rgba(13, 110, 253, 0.25);
+    display: none;
+    animation: slideUp 0.4s ease;
+  }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .result-card h2 {
+    font-size: 1.1rem;
+    opacity: 0.9;
+    margin-bottom: 12px;
+  }
+
+  .company-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255,255,255,0.15);
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 12px;
+    border: 1px solid rgba(255,255,255,0.3);
+  }
+
+  .price {
+    font-size: 3rem;
+    font-weight: 800;
+    margin-bottom: 16px;
+    letter-spacing: -1px;
+  }
+
+  .price .currency {
+    font-size: 1.1rem;
+    font-weight: 500;
+    opacity: 0.9;
+  }
+
+  .breakdown {
+    margin-top: 16px;
+    text-align: left;
+    font-size: 0.85rem;
+    opacity: 0.9;
+    max-width: 340px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .breakdown div { display: flex; justify-content: space-between; margin: 4px 0; }
+
+  button {
+    width: 100%;
+    padding: 14px;
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-size: 1.05rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+    margin-top: 8px;
+  }
+
+  button:hover { background: var(--primary-dark); }
+  button:active { transform: scale(0.98); }
+  button:disabled { opacity: 0.65; cursor: not-allowed; }
+
+  .disclaimer {
+    font-size: 0.78rem;
+    color: var(--muted);
+    text-align: center;
+    margin-top: 32px;
+    line-height: 1.5;
+  }
+
+  .hidden { display: none !important; }
+
+  /* Mobile tweaks */
+  @media (max-width: 480px) {
+    .container { padding: 20px 16px 60px; }
+    .card { padding: 24px; }
+    .price { font-size: 2.2rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>Расчёт ОСАГО онлайн</h1>
+    <p>Выберите страховую компанию, введите данные — получите стоимость полиса</p>
+  </header>
+
+  <div class="card">
+    <div class="section-title">📋 Введите данные</div>
+
+    <div class="grid">
+      <!-- Страховая компания -->
+      <div class="form-group">
+        <label>Страховая компания</label>
+        <select id="insurer" required>
+          <option value="">Выберите компанию</option>
+          <option value="rosgosstrakh|3200|0">Росгосстрах (баз. тариф 3 200 ₽)</option>
+          <option value="ingosstrakh|3150|2">Ингосстрах (баз. тариф 3 150 ₽, наценка +2%)</option>
+          <option value="alfastrakhovanie|3100|-1">АльфаСтрахование (баз. тариф 3 100 ₽, скидка −1%)</option>
+          <option value="renaissance|3050|3">Ренессанс Страхование (баз. тариф 3 050 ₽, наценка +3%)</option>
+          <option value="sogaz|3250|1">СОГАЗ (баз. тариф 3 250 ₽, наценка +1%)</option>
+          <option value="tinkoff|3000|-2">Тинькофф Страхование (баз. тариф 3 000 ₽, скидка −2%)</option>
+        </select>
+        <div class="input-hint">Разные компании — разные базовые тарифы</div>
+      </div>
+
+      <!-- Регион -->
+      <div class="form-group">
+        <label>Регион регистрации транспортного средства</label>
+        <select id="region" required>
+          <option value="">Выберите регион</option>
+          <option value="1.0">Москва и Московская область (КТ = 1.0)</option>
+          <option value="1.2">Санкт-Петербург и Ленинградская область (КТ = 1.2)</option>
+          <option value="0.8">Мелкие города и сёла (КТ = 0.8)</option>
+          <option value="0.6">Дальние районы / малые населённые пункты (КТ = 0.6)</option>
+        </select>
+        <div class="input-hint">Коэффициент территории (КТ)</div>
+      </div>
+
+      <!-- Мощность -->
+      <div class="form-group">
+        <label>Мощность двигателя (л.с.)</label>
+        <select id="power" required>
+          <option value="">Выберите мощность</option>
+          <option value="0.6">До 50 л.с. (КМ = 0.6)</option>
+          <option value="0.9">51–100 л.с. (КМ = 0.9)</option>
+          <option value="1.0">101–120 л.с. (КМ = 1.0)</option>
+          <option value="1.1">121–150 л.с. (КМ = 1.1)</option>
+          <option value="1.2">151–170 л.с. (КМ = 1.2)</option>
+          <option value="1.4">Свыше 170 л.с. (КМ = 1.4)</option>
+        </select>
+        <div class="input-hint">Коэффициент мощности (КМ)</div>
+      </div>
+
+      <!-- Водители -->
+      <div class="form-group">
+        <label>Количество водителей</label>
+        <select id="drivers" required>
+          <option value="0.0">Один водитель (КО = 0)</option>
+          <option value="0.5">Несколько водителей (КО = 0.5)</option>
+        </select>
+        <div class="input-hint">Коэффициент количества водителей (КО)</div>
+      </div>
+
+      <!-- Возраст и стаж -->
+      <div class="form-group">
+        <label>Возраст и стаж водителя</label>
+        <select id="age" required>
+          <option value="">Выберите категорию</option>
+          <option value="1.6">До 22 лет, стаж менее 3 лет (КВ = 1.6)</option>
+          <option value="1.4">До 22 лет, стаж свыше 3 лет (КВ = 1.4)</option>
+          <option value="1.25">От 22 до 24 лет, стаж свыше 3 лет (КВ = 1.25)</option>
+          <option value="1.0">От 24 лет, стаж свыше 3 лет (КВ = 1.0)</option>
+        </select>
+        <div class="input-hint">Коэффициент возраста и стажа (КВ)</div>
+      </div>
+
+      <!-- КБМ -->
+      <div class="form-group">
+        <label>Класс бонус-малус (КБМ)</label>
+        <select id="kbm" required>
+          <option value="">Выберите КБМ</option>
+          <option value="2.53">0 класс (новый водитель, КБМ = 2.53)</option>
+          <option value="1.55">1 класс (КБМ = 1.55)</option>
+          <option value="1.4">2 класс (КБМ = 1.4)</option>
+          <option value="1.23">3 класс (КБМ = 1.23)</option>
+          <option value="1.1">4 класс (КБМ = 1.1)</option>
+          <option value="0.95">5 класс (КБМ = 0.95)</option>
+          <option value="0.9">6 класс (КБМ = 0.9)</option>
+          <option value="0.85">7 класс (КБМ = 0.85)</option>
+          <option value="0.8">8 класс (КБМ = 0.8)</option>
+          <option value="0.75">9 класс (КБМ = 0.75)</option>
+          <option value="0.7">10 класс (КБМ = 0.7)</option>
+          <option value="0.65">11 класс (КБМ = 0.65)</option>
+          <option value="0.6">12 класс (КБМ = 0.6)</option>
+          <option value="0.55">13 класс (КБМ = 0.55)</option>
+          <option value="0.46">14+ класс (КБМ = 0.46)</option>
+        </select>
+        <div class="input-hint">Зависит от безаварийной езды</div>
+      </div>
+
+      <!-- Сезонность -->
+      <div class="form-group">
+        <label>Период действия полиса</label>
+        <select id="season" required>
+          <option value="1.0">Круглый год (КС = 1.0)</option>
+          <option value="0.75">3 месяца (КС ≈ 0.75)</option>
+          <option value="0.6">6 месяцев (КС ≈ 0.6)</option>
+        </select>
+        <div class="input-hint">Коэффициент сезонности (КС)</div>
+      </div>
+    </div>
+
+    <button id="calcBtn" type="button">Рассчитать стоимость ОСАГО</button>
+  </div>
+
+  <div id="result" class="result-card">
+    <div class="company-badge" id="companyBadge">Страховая компания</div>
+    <h2>Стоимость полиса ОСАГО</h2>
+    <div class="price"><span id="priceValue">0</span> <span class="currency">₽</span></div>
+    <div class="breakdown">
+      <div><span>Страховая компания:</span> <span id="bCompany">—</span></div>
+      <div><span>Базовая ставка компании:</span> <span id="bBase">—</span> ₽</div>
+      <div><span>Надбавка/скидка компании:</span> <span id="bInsurerMod">—</span></div>
+      <div><span>Итоговый коэффициент:</span> <span id="bCoef">—</span></div>
+      <div><span>Минимальная ставка:</span> <span id="bMin">—</span> ₽</div>
+      <div><span>Максимальная ставка:</span> <span id="bMax">—</span> ₽</div>
+    </div>
+    <p style="font-size:0.8rem; margin-top:14px; opacity:0.85;">Приблизительный расчёт. Точная стоимость зависит от тарифов конкретной страховой компании.</p>
+  </div>
+
+  <div class="disclaimer">
+    Калькулятор использует базовые тарифы и стандартные коэффициенты ОСАГО.<br>
+    Итоговая цена полиса зависит от тарифов конкретной страховой компании и может отличаться от расчётной.
+  </div>
+</div>
+
+<script>
+(function () {
+  // Константы тарифного коридора (примерные)
+  const MIN_RATE = 2200;
+  const MAX_RATE = 6200;
+
+  // Страховые компании: [базовая ставка, наценка/скидка в процентах]
+  const insurers = {
+    rosgosstrakh:      { name: 'Росгосстрах',      base: 3200, mod: 0   },
+    ingosstrakh:       { name: 'Ингосстрах',       base: 3150, mod: 2   },
+    alfastrakhovanie:  { name: 'АльфаСтрахование', base: 3100, mod: -1  },
+    renaissance:       { name: 'Ренессанс Страхование', base: 3050, mod: 3 },
+    sogaz:             { name: 'СОГАЗ',            base: 3250, mod: 1   },
+    tinkoff:           { name: 'Тинькофф Страхование', base: 3000, mod: -2 }
+  };
+
+  const insurerEl = document.getElementById('insurer');
+  const regionEl = document.getElementById('region');
+  const powerEl = document.getElementById('power');
+  const driversEl = document.getElementById('drivers');
+  const ageEl = document.getElementById('age');
+  const kbmEl = document.getElementById('kbm');
+  const seasonEl = document.getElementById('season');
+
+  const calcBtn = document.getElementById('calcBtn');
+  const resultCard = document.getElementById('result');
+
+  function getVal(el) {
+    const v = el.value;
+    return v === '' ? 0 : parseFloat(v);
+  }
+
+  function parseInsurer(value) {
+    if (!value) return null;
+    const parts = value.split('|');
+    const key = parts[0];
+    return insurers[key] || null;
+  }
+
+  function calc() {
+    const insurer = parseInsurer(insurerEl.value);
+    const kt = getVal(regionEl);
+    const km = getVal(powerEl);
+    const ko = getVal(driversEl);
+    const kv = getVal(ageEl);
+    const kbm = getVal(kbmEl);
+    const ks = getVal(seasonEl);
+
+    if (!insurer || [regionEl, powerEl, driversEl, ageEl, kbmEl, seasonEl].some(el => el.value === '')) {
+      resultCard.style.display = 'none';
+      return;
+    }
+
+    // Итоговый коэффициент по формуле ОСАГО
+    const coef = kt * km * kv * kbm * ks * (1 + ko);
+
+    // Базовая ставка с учётом надбавки/скидки компании
+    const baseWithMod = insurer.base * (1 + insurer.mod / 100);
+
+    let price = baseWithMod * coef;
+    price = Math.max(MIN_RATE, Math.min(MAX_RATE, price));
+    const rounded = Math.round(price / 100) * 100;
+
+    renderResult(rounded, coef, insurer);
+  }
+
+  function renderResult(price, coef, insurer) {
+    document.getElementById('companyBadge').textContent = insurer.name;
+    document.getElementById('priceValue').textContent = price.toLocaleString('ru-RU', { maximumFractionDigits: 0 });
+    document.getElementById('bCompany').textContent = insurer.name;
+    document.getElementById('bBase').textContent = insurer.base.toLocaleString('ru-RU');
+    document.getElementById('bInsurerMod').textContent = insurer.mod >= 0 ? '+' + insurer.mod + '%' : insurer.mod + '%';
+    document.getElementById('bCoef').textContent = coef.toFixed(2);
+    document.getElementById('bMin').textContent = MIN_RATE.toLocaleString('ru-RU');
+    document.getElementById('bMax').textContent = MAX_RATE.toLocaleString('ru-RU');
+
+    resultCard.style.display = 'block';
+    resultCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  [insurerEl, regionEl, powerEl, driversEl, ageEl, kbmEl, seasonEl].forEach(el => {
+    el.addEventListener('change', calc);
+    el.addEventListener('input', calc);
+  });
+
+  calcBtn.addEventListener('click', calc);
+})();
+</script>
+
+</body>
+</html>
