@@ -1,436 +1,215 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Калькулятор ОСАГО — расчёт стоимости полиса онлайн</title>
-<style>
-  :root {
-    --primary: #0d6efd;
-    --primary-dark: #0a58ca;
-    --success: #198754;
-    --danger: #dc3545;
-    --bg: #f8f9fa;
-    --card: #ffffff;
-    --text: #212529;
-    --muted: #6c757d;
-    --border: #dee2e6;
-  }
-
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-
-  html { scroll-behavior: smooth; }
-
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    line-height: 1.6;
-  }
-
-  .container {
-    max-width: 720px;
-    margin: 0 auto;
-    padding: 32px 20px 80px;
-  }
-
-  header {
-    text-align: center;
-    margin-bottom: 36px;
-  }
-
-  header h1 {
-    font-size: 1.75rem;
-    font-weight: 700;
-    color: var(--primary);
-    margin-bottom: 8px;
-  }
-
-  header p {
-    color: var(--muted);
-    font-size: 0.95rem;
-  }
-
-  .card {
-    background: var(--card);
-    border-radius: 12px;
-    box-shadow: 0 4px 20px rgba(0,0,0,0.06);
-    padding: 32px;
-    margin-bottom: 24px;
-  }
-
-  .section-title {
-    font-size: 1.1rem;
-    font-weight: 600;
-    margin-bottom: 20px;
-    color: var(--text);
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-    gap: 16px;
-  }
-
-  .form-group {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-
-  label {
-    font-size: 0.875rem;
-    font-weight: 500;
-    color: var(--text);
-  }
-
-  .input-hint {
-    font-size: 0.75rem;
-    color: var(--muted);
-  }
-
-  select, input[type="number"], input[type="text"] {
-    width: 100%;
-    padding: 10px 12px;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    font-size: 0.95rem;
-    background: #fff;
-    transition: border-color 0.2s, box-shadow 0.2s;
-    outline: none;
-  }
-
-  select:focus, input:focus {
-    border-color: var(--primary);
-    box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.15);
-  }
-
-  .result-card {
-    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
-    color: #fff;
-    border-radius: 16px;
-    padding: 32px;
-    text-align: center;
-    margin-top: 24px;
-    box-shadow: 0 8px 24px rgba(13, 110, 253, 0.25);
-    display: none;
-    animation: slideUp 0.4s ease;
-  }
-
-  @keyframes slideUp {
-    from { opacity: 0; transform: translateY(20px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  .result-card h2 {
-    font-size: 1.1rem;
-    opacity: 0.9;
-    margin-bottom: 12px;
-  }
-
-  .company-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    background: rgba(255,255,255,0.15);
-    padding: 6px 14px;
-    border-radius: 20px;
-    font-size: 0.85rem;
-    font-weight: 600;
-    margin-bottom: 12px;
-    border: 1px solid rgba(255,255,255,0.3);
-  }
-
-  .price {
-    font-size: 3rem;
-    font-weight: 800;
-    margin-bottom: 16px;
-    letter-spacing: -1px;
-  }
-
-  .price .currency {
-    font-size: 1.1rem;
-    font-weight: 500;
-    opacity: 0.9;
-  }
-
-  .breakdown {
-    margin-top: 16px;
-    text-align: left;
-    font-size: 0.85rem;
-    opacity: 0.9;
-    max-width: 340px;
-    margin-left: auto;
-    margin-right: auto;
-  }
-
-  .breakdown div { display: flex; justify-content: space-between; margin: 4px 0; }
-
-  button {
-    width: 100%;
-    padding: 14px;
-    background: var(--primary);
-    color: #fff;
-    border: none;
-    border-radius: 10px;
-    font-size: 1.05rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background 0.2s, transform 0.1s;
-    margin-top: 8px;
-  }
-
-  button:hover { background: var(--primary-dark); }
-  button:active { transform: scale(0.98); }
-  button:disabled { opacity: 0.65; cursor: not-allowed; }
-
-  .disclaimer {
-    font-size: 0.78rem;
-    color: var(--muted);
-    text-align: center;
-    margin-top: 32px;
-    line-height: 1.5;
-  }
-
-  .hidden { display: none !important; }
-
-  /* Mobile tweaks */
-  @media (max-width: 480px) {
-    .container { padding: 20px 16px 60px; }
-    .card { padding: 24px; }
-    .price { font-size: 2.2rem; }
-  }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Калькулятор ОСАГО 2026 — рассчитать примерную стоимость полиса</title>
+  <meta name="description" content="Калькулятор ОСАГО: рассчитайте примерную стоимость полиса по тарифам Банка России. Все популярные типы ТС, 90 регионов, популярные марки автомобилей, КБМ, КВС, КМ, КС.">
+  <meta name="theme-color" content="#0b1f3f">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231f5fdb'/%3E%3Cpath d='M32 12l16 6v13c0 10-6.8 17.6-16 21-9.2-3.4-16-11-16-21V18z' fill='none' stroke='white' stroke-width='4' stroke-linejoin='round'/%3E%3Cpath d='M24 32l6 6 11-12' fill='none' stroke='white' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
-<div class="container">
-  <header>
-    <h1>Расчёт ОСАГО онлайн</h1>
-    <p>Выберите страховую компанию, введите данные — получите стоимость полиса</p>
-  </header>
+  <!-- ======================= ШАПКА / HERO ======================= -->
+  <div class="hero">
+    <div class="container">
+      <header class="topbar">
+        <a class="brand" href="#top" aria-label="ОСАГО.Калькулятор — на главную">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none"><path d="M16 4l10 3.8v8.4c0 6.3-4.2 11.2-10 13.3C10.2 27.4 6 22.5 6 16.2V7.8L16 4z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M11.4 16.2l3.4 3.4 6.2-6.8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+          <span class="brand-text"><strong>ОСАГО</strong><span>.Калькулятор</span></span>
+        </a>
+        <nav class="topnav" aria-label="Навигация по странице">
+          <a href="#calculator">Калькулятор</a>
+          <a href="#method">Как считаем</a>
+          <a href="#faq">Вопросы</a>
+        </nav>
+        <span class="topbar-badge">Тарифы ЦБ РФ · 2026</span>
+      </header>
 
-  <div class="card">
-    <div class="section-title">📋 Введите данные</div>
-
-    <div class="grid">
-      <!-- Страховая компания -->
-      <div class="form-group">
-        <label>Страховая компания</label>
-        <select id="insurer" required>
-          <option value="">Выберите компанию</option>
-          <option value="rosgosstrakh|3200|0">Росгосстрах (баз. тариф 3 200 ₽)</option>
-          <option value="ingosstrakh|3150|2">Ингосстрах (баз. тариф 3 150 ₽, наценка +2%)</option>
-          <option value="alfastrakhovanie|3100|-1">АльфаСтрахование (баз. тариф 3 100 ₽, скидка −1%)</option>
-          <option value="renaissance|3050|3">Ренессанс Страхование (баз. тариф 3 050 ₽, наценка +3%)</option>
-          <option value="sogaz|3250|1">СОГАЗ (баз. тариф 3 250 ₽, наценка +1%)</option>
-          <option value="tinkoff|3000|-2">Тинькофф Страхование (баз. тариф 3 000 ₽, скидка −2%)</option>
-        </select>
-        <div class="input-hint">Разные компании — разные базовые тарифы</div>
-      </div>
-
-      <!-- Регион -->
-      <div class="form-group">
-        <label>Регион регистрации транспортного средства</label>
-        <select id="region" required>
-          <option value="">Выберите регион</option>
-          <option value="1.0">Москва и Московская область (КТ = 1.0)</option>
-          <option value="1.2">Санкт-Петербург и Ленинградская область (КТ = 1.2)</option>
-          <option value="0.8">Мелкие города и сёла (КТ = 0.8)</option>
-          <option value="0.6">Дальние районы / малые населённые пункты (КТ = 0.6)</option>
-        </select>
-        <div class="input-hint">Коэффициент территории (КТ)</div>
-      </div>
-
-      <!-- Мощность -->
-      <div class="form-group">
-        <label>Мощность двигателя (л.с.)</label>
-        <select id="power" required>
-          <option value="">Выберите мощность</option>
-          <option value="0.6">До 50 л.с. (КМ = 0.6)</option>
-          <option value="0.9">51–100 л.с. (КМ = 0.9)</option>
-          <option value="1.0">101–120 л.с. (КМ = 1.0)</option>
-          <option value="1.1">121–150 л.с. (КМ = 1.1)</option>
-          <option value="1.2">151–170 л.с. (КМ = 1.2)</option>
-          <option value="1.4">Свыше 170 л.с. (КМ = 1.4)</option>
-        </select>
-        <div class="input-hint">Коэффициент мощности (КМ)</div>
-      </div>
-
-      <!-- Водители -->
-      <div class="form-group">
-        <label>Количество водителей</label>
-        <select id="drivers" required>
-          <option value="0.0">Один водитель (КО = 0)</option>
-          <option value="0.5">Несколько водителей (КО = 0.5)</option>
-        </select>
-        <div class="input-hint">Коэффициент количества водителей (КО)</div>
-      </div>
-
-      <!-- Возраст и стаж -->
-      <div class="form-group">
-        <label>Возраст и стаж водителя</label>
-        <select id="age" required>
-          <option value="">Выберите категорию</option>
-          <option value="1.6">До 22 лет, стаж менее 3 лет (КВ = 1.6)</option>
-          <option value="1.4">До 22 лет, стаж свыше 3 лет (КВ = 1.4)</option>
-          <option value="1.25">От 22 до 24 лет, стаж свыше 3 лет (КВ = 1.25)</option>
-          <option value="1.0">От 24 лет, стаж свыше 3 лет (КВ = 1.0)</option>
-        </select>
-        <div class="input-hint">Коэффициент возраста и стажа (КВ)</div>
-      </div>
-
-      <!-- КБМ -->
-      <div class="form-group">
-        <label>Класс бонус-малус (КБМ)</label>
-        <select id="kbm" required>
-          <option value="">Выберите КБМ</option>
-          <option value="2.53">0 класс (новый водитель, КБМ = 2.53)</option>
-          <option value="1.55">1 класс (КБМ = 1.55)</option>
-          <option value="1.4">2 класс (КБМ = 1.4)</option>
-          <option value="1.23">3 класс (КБМ = 1.23)</option>
-          <option value="1.1">4 класс (КБМ = 1.1)</option>
-          <option value="0.95">5 класс (КБМ = 0.95)</option>
-          <option value="0.9">6 класс (КБМ = 0.9)</option>
-          <option value="0.85">7 класс (КБМ = 0.85)</option>
-          <option value="0.8">8 класс (КБМ = 0.8)</option>
-          <option value="0.75">9 класс (КБМ = 0.75)</option>
-          <option value="0.7">10 класс (КБМ = 0.7)</option>
-          <option value="0.65">11 класс (КБМ = 0.65)</option>
-          <option value="0.6">12 класс (КБМ = 0.6)</option>
-          <option value="0.55">13 класс (КБМ = 0.55)</option>
-          <option value="0.46">14+ класс (КБМ = 0.46)</option>
-        </select>
-        <div class="input-hint">Зависит от безаварийной езды</div>
-      </div>
-
-      <!-- Сезонность -->
-      <div class="form-group">
-        <label>Период действия полиса</label>
-        <select id="season" required>
-          <option value="1.0">Круглый год (КС = 1.0)</option>
-          <option value="0.75">3 месяца (КС ≈ 0.75)</option>
-          <option value="0.6">6 месяцев (КС ≈ 0.6)</option>
-        </select>
-        <div class="input-hint">Коэффициент сезонности (КС)</div>
+      <div class="hero-copy" id="top">
+        <span class="hero-kicker">ОСАГО · онлайн-расчёт</span>
+        <h1>Узнайте примерную стоимость полиса ОСАГО</h1>
+        <p class="hero-lead">Ответьте на несколько вопросов о транспортном средстве, регионе и водителях — калькулятор рассчитает диапазон стоимости по действующим тарифным коэффициентам Банка России.</p>
+        <div class="hero-chips" aria-label="Возможности калькулятора">
+          <span>12 типов ТС</span>
+          <span>90 регионов</span>
+          <span>40 популярных марок</span>
+          <span>КБМ, КВС, КМ, КС</span>
+        </div>
+        <a class="hero-cta" href="#calculator">
+          Перейти к расчёту
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
       </div>
     </div>
-
-    <button id="calcBtn" type="button">Рассчитать стоимость ОСАГО</button>
   </div>
 
-  <div id="result" class="result-card">
-    <div class="company-badge" id="companyBadge">Страховая компания</div>
-    <h2>Стоимость полиса ОСАГО</h2>
-    <div class="price"><span id="priceValue">0</span> <span class="currency">₽</span></div>
-    <div class="breakdown">
-      <div><span>Страховая компания:</span> <span id="bCompany">—</span></div>
-      <div><span>Базовая ставка компании:</span> <span id="bBase">—</span> ₽</div>
-      <div><span>Надбавка/скидка компании:</span> <span id="bInsurerMod">—</span></div>
-      <div><span>Итоговый коэффициент:</span> <span id="bCoef">—</span></div>
-      <div><span>Минимальная ставка:</span> <span id="bMin">—</span> ₽</div>
-      <div><span>Максимальная ставка:</span> <span id="bMax">—</span> ₽</div>
+  <main class="container calc-wrap">
+
+    <!-- ======================= КАЛЬКУЛЯТОР ======================= -->
+    <section class="calc-grid" id="calculator" aria-label="Калькулятор ОСАГО">
+      <div class="wizard-card" id="wizardCard">
+        <ol class="stepper" id="stepper" aria-label="Шаги расчёта"></ol>
+        <div class="progress" id="progress" role="progressbar" aria-label="Прогресс заполнения" aria-valuemin="0" aria-valuemax="100" aria-valuenow="17">
+          <div class="progress-bar" id="progressBar"></div>
+        </div>
+        <div class="step-content" id="stepContent"></div>
+        <div class="step-actions" id="stepActions"></div>
+      </div>
+      <aside class="calc-side" id="sidebar" aria-label="Предварительный расчёт"></aside>
+    </section>
+
+    <!-- ======================= МЕТОДИКА ======================= -->
+    <section class="method" id="method">
+      <div class="section-head">
+        <span class="eyebrow">Методика расчёта</span>
+        <h2>Как формируется стоимость полиса</h2>
+        <p>Расчёт основан на тарифной формуле из приложения 4 к Указанию Банка России от 09.10.2025 № 7204-У. Для транспортных средств, зарегистрированных в России, стоимость определяется так:</p>
+      </div>
+
+      <div class="formula-card" aria-label="Формула расчёта">
+        <div class="formula-main">
+          <span class="formula-label">Формула</span>
+          <div class="formula-expr">Стоимость = <b>ТБ</b> × <b>КТ</b> × <b>КБМ</b> × <b>КВС</b> × <b>КО</b> × <b>КМ</b> × <b>КС</b></div>
+        </div>
+        <ul class="formula-legend">
+          <li><b>ТБ</b> — базовый тариф: страховщик выбирает значение из коридора, установленного ЦБ РФ для вашей категории ТС и типа собственника.</li>
+          <li><b>КТ</b> — территория преимущественного использования транспортного средства.</li>
+          <li><b>КБМ</b> — коэффициент «бонус-малус»: зависит от класса водителя (для ограниченного списка берётся максимальное значение).</li>
+          <li><b>КВС</b> — возраст и стаж водителя (для ограниченного списка — максимум; без ограничений не применяется; для юрлица — × 1,8).</li>
+          <li><b>КО</b> — ограничение круга допущенных к управлению водителей.</li>
+          <li><b>КМ</b> — мощность двигателя. Не применяется для категорий C, CE, D, DE, Tb, Tm и тракторов.</li>
+          <li><b>КС</b> — период использования транспортного средства (от 3 месяцев до круглого года).</li>
+        </ul>
+      </div>
+
+      <div class="coef-cards">
+        <article class="coef-card">
+          <span class="coef-icon coef-icon--blue">₽</span>
+          <h3>Базовый тариф</h3>
+          <p>Минимальная и максимальная границы установлены ЦБ РФ. Страховщик вправе выбрать значение внутри коридора — поэтому итог показывается диапазоном.</p>
+        </article>
+        <article class="coef-card">
+          <span class="coef-icon coef-icon--teal">КБМ</span>
+          <h3>Бонус-малус</h3>
+          <p>Класс с 13-го (коэффициент 0,46) по «М» (3,92). Водитель без истории в АИС ОСАГО получает класс 3 с коэффициентом 1,17.</p>
+        </article>
+        <article class="coef-card">
+          <span class="coef-icon coef-icon--violet">КВС</span>
+          <h3>Возраст и стаж</h3>
+          <p>От 0,76 до 2,27 в зависимости от возраста и стажа. Для мотоциклов и мопедов действует отдельная таблица (возраст от 16 лет).</p>
+        </article>
+        <article class="coef-card">
+          <span class="coef-icon coef-icon--amber">КМ</span>
+          <h3>Мощность</h3>
+          <p>Для легковых: от 0,6 до 50 л.с. до 1,6 свыше 150 л.с. Для мотоциклов — своя шкала от 1,0 до 1,66. Для грузовиков, автобусов и техники КМ не применяется.</p>
+        </article>
+      </div>
+
+      <div class="source-note">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 3h7l4 4v14H7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M14 3v4h4M10 12h5M10 16h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <p><strong>Источники тарифов:</strong> Указание Банка России от 09.10.2025 № 7204-У «О страховых тарифах по обязательному страхованию гражданской ответственности владельцев транспортных средств» (приложения 1, 2 и 4; действует с 09.12.2025); изменения в приложение 2, внесённые Указанием Банка России от 04.05.2026 № 7349-У (действуют с 22.06.2026: скорректированы коэффициенты КТ для Новосибирской области, Кстово включён в состав Нижнего Новгорода).</p>
+      </div>
+    </section>
+
+    <!-- ======================= ВОПРОСЫ ======================= -->
+    <section class="faq" id="faq">
+      <div class="section-head">
+        <span class="eyebrow">Полезно знать</span>
+        <h2>Вопросы и ответы об ОСАГО</h2>
+      </div>
+
+      <div class="faq-list">
+        <details class="faq-item" open>
+          <summary>Насколько точен расчёт и почему цена получилась диапазоном?</summary>
+          <div class="faq-body">
+            <p>Калькулятор показывает границы стоимости при минимальном и максимальном значении базового тарифа (ТБ) для вашей категории ТС и типа собственника. Конкретное значение ТБ внутри этого коридора страховщик определяет по своей тарифной политике. Поэтому итоговая премия в полисе может отличаться от расчётного диапазона; точную стоимость сообщают страховые компании при оформлении.</p>
+          </div>
+        </details>
+        <details class="faq-item">
+          <summary>Что не учитывает калькулятор?</summary>
+          <div class="faq-body">
+            <ul>
+              <li>коэффициент за нарушения правил дорожного движения (в действующем тарифном регулировании коэффициент КН не предусмотрен);</li>
+              <li>индивидуальные скидки и надбавки страховщика в рамках тарифного коридора и его андеррайтинговую политику;</li>
+              <li>транспортные средства, зарегистрированные за пределами России: для них применяется иная формула, а вместо КС — коэффициент КП;</li>
+              <li>краткосрочные договоры сроком от 1 до 3 месяцев (п. 3 ст. 10 Федерального закона № 40-ФЗ), для которых предусмотрен понижающий КП;</li>
+              <li>прицепы к легковым автомобилям и грузовикам: отдельным полисом они не страхуются.</li>
+            </ul>
+          </div>
+        </details>
+        <details class="faq-item">
+          <summary>Как страховать прицеп?</summary>
+          <div class="faq-body">
+            <p>Отдельный полис ОСАГО на прицеп не оформляется. Ответственность владельца прицепа покрывается полисом ОСАГО тягача, если водитель имеет право управлять составом транспортных средств (категории BE, CE, DE). Поэтому в калькуляторе прицеп не выбирается как отдельное транспортное средство.</p>
+          </div>
+        </details>
+        <details class="faq-item">
+          <summary>Как считается КБМ, если в полис вписано несколько водителей?</summary>
+          <div class="faq-body">
+            <p>При ограниченном списке водителей применяется максимальный КБМ среди всех допущенных к управлению водителей. Например, если у одного водителя класс 13 (0,46), а у другого класс 3 (1,17), в расчёте будет использован коэффициент 1,17. Так же по максимальному значению определяется КВС. Если у водителя ещё нет истории в АИС ОСАГО, ему присваивается класс 3 (коэффициент 1,17) — это значение установлено по умолчанию, но его стоит проверить в личном кабинете на сайте РСА.</p>
+          </div>
+        </details>
+        <details class="faq-item">
+          <summary>В чём разница между ограниченным и неограниченным списком водителей?</summary>
+          <div class="faq-body">
+            <p>Если выбрано «без ограничения числа водителей», управлять автомобилем может любой водитель с действующим удостоверением нужной категории. Возраст и стаж конкретных водителей при этом не учитываются: КВС не применяется, а КБМ для собственника-физлица принимается равным классу 3 (1,17). Взамен увеличивается коэффициент КО: 3,16 для физлиц и 1,97 для юрлиц. При ограниченном списке КО равен 1, но учитываются КБМ и КВС каждого вписанного водителя.</p>
+          </div>
+        </details>
+        <details class="faq-item">
+          <summary>Почему для юридических лиц тариф ниже?</summary>
+          <div class="faq-body">
+            <p>Для легковых автомобилей категорий B и BE, принадлежащих юридическим лицам, установлен отдельный базовый тариф: 724 – 6 580 ₽ против 1 399 – 8 665 ₽ для физических лиц и ИП. При этом при ограниченном списке водителей коэффициент КВС для организации умножается на 1,8 (п. 5.3 приложения 2). Для такси и остальных категорий ТС базовый тариф от типа собственника не зависит.</p>
+          </div>
+        </details>
+        <details class="faq-item">
+          <summary>На какую дату берутся возраст и стаж водителя?</summary>
+          <div class="faq-body">
+            <p>Возраст и стаж водителя определяются на дату начала срока страхования. Если водитель получает права или достигает следующей возрастной группы в течение срока полиса, это будет учтено только при оформлении следующего договора.</p>
+          </div>
+        </details>
+        <details class="faq-item">
+          <summary>Как выбрать территорию, если населённого пункта нет в списке?</summary>
+          <div class="faq-body">
+            <p>Выберите вариант «Прочие города и населённые пункты» в своём регионе. Если город или посёлок административно подчинён крупному городу (району), применяется коэффициент этого города — например, Кстово учитывается по Нижнему Новгороду, а города в административном подчинении районного центра — по коэффициенту этого центра. Для тракторов и самоходных машин используется отдельный столбец КТ, предусмотренный приложением 2.</p>
+          </div>
+        </details>
+        <details class="faq-item">
+          <summary>Что означают категории ТС в калькуляторе?</summary>
+          <div class="faq-body">
+            <p>«Легковой автомобиль» — категории B и BE. «Мотоцикл, мопед» — A, M и подкатегория A1. «Трицикл, квадрицикл» — подкатегория B1. «Грузовик до 16 т» и «свыше 16 т» — категории C, CE и подкатегории C1, C1E. «Микроавтобус (D1)» — автобусы малой вместимости. «Автобус» — категории D и DE. «Автобус на регулярном маршруте» — регулярные перевозки с посадкой и высадкой пассажиров на остановках. «Троллейбус» — Tb, «Трамвай» — Tm. «Трактор, спецтехника» — тракторы, самоходные дорожно-строительные и иные машины.</p>
+          </div>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <!-- ======================= ПОДВАЛ ======================= -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="brand-mark brand-mark--sm" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none"><path d="M16 4l10 3.8v8.4c0 6.3-4.2 11.2-10 13.3C10.2 27.4 6 22.5 6 16.2V7.8L16 4z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M11.4 16.2l3.4 3.4 6.2-6.8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        <div>
+          <strong>ОСАГО.Калькулятор</strong>
+          <p>Справочный расчёт стоимости полиса обязательного страхования гражданской ответственности владельцев транспортных средств.</p>
+        </div>
+      </div>
+      <div class="footer-meta">
+        <p>Тарифы: Указание Банка России от 09.10.2025 № 7204-У, с изменениями от 04.05.2026 № 7349-У. Актуализировано на 2026 год.</p>
+        <p>Сайт не является страховщиком, страховым агентом или брокером и не заключает договоры ОСАГО. Результат расчёта носит информационный характер и не является публичной офертой.</p>
+      </div>
     </div>
-    <p style="font-size:0.8rem; margin-top:14px; opacity:0.85;">Приблизительный расчёт. Точная стоимость зависит от тарифов конкретной страховой компании.</p>
-  </div>
+  </footer>
 
-  <div class="disclaimer">
-    Калькулятор использует базовые тарифы и стандартные коэффициенты ОСАГО.<br>
-    Итоговая цена полиса зависит от тарифов конкретной страховой компании и может отличаться от расчётной.
-  </div>
-</div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script>
-(function () {
-  // Константы тарифного коридора (примерные)
-  const MIN_RATE = 2200;
-  const MAX_RATE = 6200;
-
-  // Страховые компании: [базовая ставка, наценка/скидка в процентах]
-  const insurers = {
-    rosgosstrakh:      { name: 'Росгосстрах',      base: 3200, mod: 0   },
-    ingosstrakh:       { name: 'Ингосстрах',       base: 3150, mod: 2   },
-    alfastrakhovanie:  { name: 'АльфаСтрахование', base: 3100, mod: -1  },
-    renaissance:       { name: 'Ренессанс Страхование', base: 3050, mod: 3 },
-    sogaz:             { name: 'СОГАЗ',            base: 3250, mod: 1   },
-    tinkoff:           { name: 'Тинькофф Страхование', base: 3000, mod: -2 }
-  };
-
-  const insurerEl = document.getElementById('insurer');
-  const regionEl = document.getElementById('region');
-  const powerEl = document.getElementById('power');
-  const driversEl = document.getElementById('drivers');
-  const ageEl = document.getElementById('age');
-  const kbmEl = document.getElementById('kbm');
-  const seasonEl = document.getElementById('season');
-
-  const calcBtn = document.getElementById('calcBtn');
-  const resultCard = document.getElementById('result');
-
-  function getVal(el) {
-    const v = el.value;
-    return v === '' ? 0 : parseFloat(v);
-  }
-
-  function parseInsurer(value) {
-    if (!value) return null;
-    const parts = value.split('|');
-    const key = parts[0];
-    return insurers[key] || null;
-  }
-
-  function calc() {
-    const insurer = parseInsurer(insurerEl.value);
-    const kt = getVal(regionEl);
-    const km = getVal(powerEl);
-    const ko = getVal(driversEl);
-    const kv = getVal(ageEl);
-    const kbm = getVal(kbmEl);
-    const ks = getVal(seasonEl);
-
-    if (!insurer || [regionEl, powerEl, driversEl, ageEl, kbmEl, seasonEl].some(el => el.value === '')) {
-      resultCard.style.display = 'none';
-      return;
-    }
-
-    // Итоговый коэффициент по формуле ОСАГО
-    const coef = kt * km * kv * kbm * ks * (1 + ko);
-
-    // Базовая ставка с учётом надбавки/скидки компании
-    const baseWithMod = insurer.base * (1 + insurer.mod / 100);
-
-    let price = baseWithMod * coef;
-    price = Math.max(MIN_RATE, Math.min(MAX_RATE, price));
-    const rounded = Math.round(price / 100) * 100;
-
-    renderResult(rounded, coef, insurer);
-  }
-
-  function renderResult(price, coef, insurer) {
-    document.getElementById('companyBadge').textContent = insurer.name;
-    document.getElementById('priceValue').textContent = price.toLocaleString('ru-RU', { maximumFractionDigits: 0 });
-    document.getElementById('bCompany').textContent = insurer.name;
-    document.getElementById('bBase').textContent = insurer.base.toLocaleString('ru-RU');
-    document.getElementById('bInsurerMod').textContent = insurer.mod >= 0 ? '+' + insurer.mod + '%' : insurer.mod + '%';
-    document.getElementById('bCoef').textContent = coef.toFixed(2);
-    document.getElementById('bMin').textContent = MIN_RATE.toLocaleString('ru-RU');
-    document.getElementById('bMax').textContent = MAX_RATE.toLocaleString('ru-RU');
-
-    resultCard.style.display = 'block';
-    resultCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }
-
-  [insurerEl, regionEl, powerEl, driversEl, ageEl, kbmEl, seasonEl].forEach(el => {
-    el.addEventListener('change', calc);
-    el.addEventListener('input', calc);
-  });
-
-  calcBtn.addEventListener('click', calc);
-})();
-</script>
-
+  <script src="data.js"></script>
+  <script src="calc.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>
